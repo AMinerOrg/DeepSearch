@@ -150,7 +150,6 @@
 <section class="section section-alt" id="leaderboard">
   <div class="container is-max-widescreen">
     <h2 class="title is-3 section-title has-text-centered">Leaderboard</h2>
-    <p class="section-lead has-text-centered">300 held-out survey topics · all scores on a 0–100 scale · click a column header to sort</p>
 
     <div class="tabs is-toggle is-centered is-small lb-tabs">
       <ul>
@@ -197,7 +196,6 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="table-note"><b>Bold</b> = best, <u>underlined</u> = second best in each column. Category = section coverage. CScore = mean of CIC, TAS and Category. All ReAct agents, academic search agents and our agents use AMiner for keyword search and citation expansion; our three agents share the same SFT Filter and differ only in the Selector.</p>
     </div>
 
     <!-- Top-k -->
@@ -247,7 +245,6 @@
 <section class="section" id="comparison">
   <div class="container is-max-widescreen">
     <h2 class="title is-3 section-title has-text-centered">Comparison with Existing Resources</h2>
-    <p class="section-lead has-text-centered">Ours is the only resource that pairs <b>retrieval trajectories</b> with <b>paper-filtering supervision</b> and evaluates the <b>paper collection</b> itself.</p>
     <div class="table-wrap">
       <table class="cmp-table">
         <thead>
@@ -271,7 +268,6 @@
 <section class="section section-alt" id="dataset">
   <div class="container is-max-widescreen">
     <h2 class="title is-3 section-title has-text-centered">Dataset</h2>
-    <p class="section-lead has-text-centered">Surveys from arXiv → parsed sections, in-text citations and bibliographies → references mapped to AMiner (87.6% mapped on average).</p>
 
     <div class="columns is-centered is-vcentered fig-pair">
       <div class="column is-5">
@@ -288,20 +284,19 @@
       </div>
     </div>
 
-    <div class="table-wrap narrow release-table">
+    <div class="table-wrap release-table">
       <table class="lb-table simple">
         <thead>
           <tr class="head-row"><th class="col-model">Release component</th><th class="col-model">Content</th><th>Size</th><th>Used for</th></tr>
         </thead>
         <tbody>
-          <tr><td class="col-model"><i class="fas fa-filter comp-icon"></i>Paper-filtering instances</td><td class="col-model">topic + candidate metadata → keep / drop</td><td>1,169,178 train<br>33,566 val</td><td>Filter SFT</td></tr>
-          <tr><td class="col-model"><i class="fas fa-route comp-icon"></i>Retrieval trajectories</td><td class="col-model">per-step action, new papers, collection, feedback</td><td>1,392 trajectories<br>7,843 state–action examples</td><td>Selector SFT</td></tr>
-          <tr><td class="col-model"><i class="fas fa-list-check comp-icon"></i>Benchmark targets</td><td class="col-model">survey title, mapped bibliography, per-section reference sets</td><td>300 test topics</td><td>Evaluation</td></tr>
+          <tr><td class="col-model"><i class="fas fa-filter comp-icon"></i>Paper-filtering instances</td><td class="col-model">topic + candidate metadata → keep / drop</td><td>1,169,178 train · 33,566 val</td><td>Filter SFT</td></tr>
+          <tr><td class="col-model"><i class="fas fa-route comp-icon"></i>Retrieval trajectories</td><td class="col-model">per-step action, new papers, collection, feedback</td><td>1,392 trajectories · 7,843 state–action</td><td>Selector SFT</td></tr>
+          <tr><td class="col-model"><i class="fas fa-list-check comp-icon"></i>Benchmark targets</td><td class="col-model">survey title, mapped bibliography, per-section sets</td><td>300 test topics</td><td>Evaluation</td></tr>
           <tr><td class="col-model"><i class="fas fa-box-archive comp-icon"></i>Saved outputs</td><td class="col-model">final paper lists of SFT / RL / SFT+RL Selectors</td><td>3 × 300 topics</td><td>Offline comparison</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="table-note has-text-centered">Human checks: 400 matched reference pairs (9 wrong matches) · 1,000 Filter labels (90.1% agreement, κ = 0.67) · 200 trajectories (96% judged reasonable by all three annotators).</p>
   </div>
 </section>
 
@@ -309,12 +304,12 @@
 <section class="section" id="framework">
   <div class="container is-max-widescreen">
     <h2 class="title is-3 section-title has-text-centered">Deep Search Agent: Filter + Selector</h2>
-    <p class="section-lead has-text-centered">Two Qwen3-8B models. The <b>Filter</b> screens each candidate paper; the <b>Selector</b> chooses <span class="act act-search">Search</span> <span class="act act-cite">Citation</span> or <span class="act act-stop">Stop</span>. The Filter stays frozen during Selector RL (GRPO).</p>
+    <p class="section-lead has-text-centered">Two Qwen3-8B models. The <b>Filter</b> screens each candidate paper; the <b>Selector</b> chooses <span class="act act-search">Search</span> <span class="act act-cite">Citation</span> or <span class="act act-stop">Stop</span>.</p>
     <div class="columns is-centered">
-      <div class="column is-9">
+      <div class="column is-10">
         <figure class="figure-card">
           <img src="static/images/selector_filter.png" alt="Selector SFT is trained on trajectory data and the Paper Filter on filter data; during Selector RL the Selector calls Search, Citation or Stop, the frozen Filter screens candidates, and the updated collection supplies the reward." loading="lazy">
-          <figcaption>Training the paper Filter and action Selector. RL reward = section coverage + reference recall + mean Filter probability of newly accepted papers, minus format / action penalties.</figcaption>
+          <figcaption>RL reward = section coverage + reference recall + mean Filter probability of newly accepted papers − format / action penalties.</figcaption>
         </figure>
       </div>
     </div>
@@ -325,7 +320,6 @@
 <section class="section section-alt" id="metrics">
   <div class="container is-max-widescreen">
     <h2 class="title is-3 section-title has-text-centered">Evaluation Metrics</h2>
-    <p class="section-lead has-text-centered">Beyond reconstructing the bibliography: does the collection cover the <b>influential</b> papers, the right <b>time span</b>, and every <b>section</b> of the topic?</p>
     <div class="metric-grid">
       <div class="metric-card">
         <div class="metric-tag tag-match">Reference Matching</div>
@@ -375,9 +369,8 @@
     <!-- Human alignment -->
     <div class="exp-block">
       <h3 class="title is-4 exp-title">Which metric agrees with human readers?</h3>
-      <p class="exp-lead">200 pairs of collections for the same topic, 3 annotators each (600 judgments, Fleiss' κ = 0.61). Higher is better.</p>
-      <div class="columns is-vcentered">
-        <div class="column is-7">
+      <div class="columns is-vcentered is-variable is-6">
+        <div class="column is-6">
           <div class="viz-root align-chart" id="align-chart">
             <div class="align-controls" role="group" aria-label="Alignment measure">
               <button class="lb-chip is-active" data-measure="pwauc">PW-AUC</button>
@@ -388,28 +381,23 @@
             <div class="align-bars" aria-live="polite"></div>
             <div class="align-axis"><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div>
             <p class="align-note" id="align-note">Dashed line: chance level (0.5) for pairwise AUC.</p>
-            <details class="align-table">
-              <summary>Show as table</summary>
-              <table class="lb-table simple">
-                <thead><tr class="head-row"><th class="col-model">Metric</th><th>P-BT</th><th>S-BT</th><th>PW-AUC</th><th>Avg.</th></tr></thead>
-                <tbody>
-                  <tr><td class="col-model">F1</td><td>0.4268</td><td>0.4415</td><td>0.6652</td><td>0.5112</td></tr>
-                  <tr><td class="col-model">CIC</td><td>0.5971</td><td>0.5386</td><td>0.6992</td><td>0.6116</td></tr>
-                  <tr><td class="col-model">TAS</td><td>0.3916</td><td>0.3742</td><td>0.6581</td><td>0.4746</td></tr>
-                  <tr><td class="col-model">Category</td><td>0.6224</td><td>0.6376</td><td>0.7689</td><td>0.6763</td></tr>
-                  <tr class="is-ours"><td class="col-model">CScore</td><td><b>0.6813</b></td><td><b>0.6735</b></td><td><b>0.8014</b></td><td><b>0.7187</b></td></tr>
-                  <tr><td class="col-model">LLMJudge</td><td>0.6402</td><td>0.6289</td><td>0.7735</td><td>0.6809</td></tr>
-                </tbody>
-              </table>
-            </details>
           </div>
         </div>
-        <div class="column is-5">
-          <ul class="takeaways">
-            <li><b>CScore</b> is the best-aligned metric on all four measures (PW-AUC <span class="tk-num">0.8014</span>).</li>
-            <li>Category alone reaches 0.7689; adding canonical influence (CIC) and temporal alignment (TAS) lifts it to 0.8014.</li>
-            <li>Agreement grows with the CScore gap: <b>65.0%</b> (&lt; 5 pts) → <b>86.2%</b> (5–10) → <b>93.0%</b> (&gt; 10).</li>
-          </ul>
+        <div class="column is-6">
+          <div class="table-wrap align-table">
+            <table class="lb-table simple">
+              <thead><tr class="head-row"><th class="col-model">Metric</th><th>P-BT</th><th>S-BT</th><th>PW-AUC</th><th>Avg.</th></tr></thead>
+              <tbody>
+                <tr class="is-key"><td class="col-model">CScore</td><td><b>0.6813</b></td><td><b>0.6735</b></td><td><b>0.8014</b></td><td><b>0.7187</b></td></tr>
+                <tr><td class="col-model">LLMJudge</td><td>0.6402</td><td>0.6289</td><td>0.7735</td><td>0.6809</td></tr>
+                <tr><td class="col-model">Category</td><td>0.6224</td><td>0.6376</td><td>0.7689</td><td>0.6763</td></tr>
+                <tr><td class="col-model">CIC</td><td>0.5971</td><td>0.5386</td><td>0.6992</td><td>0.6116</td></tr>
+                <tr><td class="col-model">F1</td><td>0.4268</td><td>0.4415</td><td>0.6652</td><td>0.5112</td></tr>
+                <tr><td class="col-model">TAS</td><td>0.3916</td><td>0.3742</td><td>0.6581</td><td>0.4746</td></tr>
+              </tbody>
+            </table>
+            <p class="table-note" style="text-align:center">Agreement rises with the score gap: 65.0% (&lt; 5 pts) · 86.2% (5–10) · 93.0% (&gt; 10).</p>
+          </div>
         </div>
       </div>
     </div>
@@ -417,7 +405,6 @@
     <!-- Retrieval steps -->
     <div class="exp-block">
       <h3 class="title is-4 exp-title">Effect of retrieval steps</h3>
-      <p class="exp-lead">Construction peaks at round 5 (F1 25.54, CScore 59.10); at inference a sixth step changes F1 by only 0.06.</p>
       <figure class="figure-card">
         <img src="static/images/effect_retrieval_steps.png" alt="Two line charts of Precision, Recall, F1, Category and CScore over six rounds, for (a) trajectory construction and (b) model inference." loading="lazy">
       </figure>
@@ -427,26 +414,26 @@
     <div class="exp-block">
       <h3 class="title is-4 exp-title">Search backend and branch-selection rule</h3>
       <div class="columns is-centered">
-        <div class="column is-5">
+        <div class="column is-6">
           <figure class="figure-card">
             <img src="static/images/effect_retrieval_backend.png" alt="Bar chart comparing Google Scholar and AMiner backends on Precision, Recall, F1, Category and CScore; AMiner is higher on all five." loading="lazy">
             <figcaption>(a) Same agent, different backend: AMiner lifts CScore 39.22 → 57.35.</figcaption>
           </figure>
         </div>
-        <div class="column is-5">
+        <div class="column is-6">
           <figure class="figure-card">
             <img src="static/images/effect_trajectory_criterion.png" alt="Bar chart comparing F1-only and section-first branch selection; section-first is higher on all five metrics." loading="lazy">
-            <figcaption>(b) Section-first selection beats F1-only: Category +26.75, CScore 52.07 → 66.10.</figcaption>
+            <figcaption>(b) Section-first selection beats F1-only: Cat. +26.75, CScore 52.07 → 66.10.</figcaption>
           </figure>
         </div>
       </div>
     </div>
 
-    <!-- Selector x Filter -->
+    <!-- Selector x Filter + topic gains -->
     <div class="exp-block">
-      <h3 class="title is-4 exp-title">Selector × Filter training</h3>
-      <div class="columns is-vcentered">
-        <div class="column is-7">
+      <div class="columns is-variable is-6">
+        <div class="column is-6">
+          <h3 class="title is-4 exp-title">Selector × Filter training</h3>
           <div class="table-wrap">
             <table class="lb-table simple factorial">
               <thead><tr class="head-row"><th class="col-model">Selector</th><th class="col-model">Filter</th><th>Recall</th><th>Prec.</th><th>F1</th><th>Cat.</th><th>CScore</th></tr></thead>
@@ -463,44 +450,13 @@
               </tbody>
             </table>
           </div>
+          <p class="table-caption">RL adds <b>+8.47</b> CScore on top of SFT (48.88 → 57.35); the SFT Filter gives the best F1 under every Selector.</p>
         </div>
-        <div class="column is-5">
-          <ul class="takeaways">
-            <li><span class="tk-num">+8.47</span> CScore from RL on top of SFT for the Selector (48.88 → 57.35).</li>
-            <li>The <b>SFT Filter</b> gives the highest F1 under every Selector.</li>
-            <li>The <b>SFT+RL Selector</b> gives the highest F1 under every Filter.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Topic gains -->
-    <div class="exp-block">
-      <h3 class="title is-4 exp-title">Gains across test topics: SFT+RL vs. RL Selector</h3>
-      <div class="columns is-vcentered">
         <div class="column is-6">
+          <h3 class="title is-4 exp-title">Gains across test topics: SFT+RL vs. RL Selector</h3>
           <figure class="figure-card">
             <img src="static/images/topic_gains.png" alt="(a) Scatter of per-topic change in recall versus change in F1 for SFT+RL minus RL; (b) F1 outcomes by relative list length: shorter 12 higher / 21 lower, same 47 / 18 tie / 26, longer 116 / 60." loading="lazy">
-          </figure>
-        </div>
-        <div class="column is-5 is-offset-1">
-          <ul class="takeaways">
-            <li>SFT+RL recovers more references on <span class="tk-num">195</span> of 300 topics.</li>
-            <li>F1 rises on 168 of them; on 27 the longer list adds enough unmatched papers to offset the recall gain.</li>
-            <li>With equal list lengths (91 topics): F1 wins 47 · ties 18 · losses 26.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- Case study -->
-    <div class="exp-block">
-      <h3 class="title is-4 exp-title">Case studies</h3>
-      <p class="exp-lead">When to follow citations, and what to search for.</p>
-      <div class="columns is-centered">
-        <div class="column is-8">
-          <figure class="figure-card">
-            <img src="static/images/case_study.png" alt="Two cases comparing RL and SFT+RL agents. Text-to-SQL: switching earlier to citation expansion raises recall 18.2 to 41.2, F1 21.9 to 31.1, sections 15 to 18 of 19. RIS-assisted 6G radio: more focused queries raise recall 29.5 to 35.0, F1 28.5 to 33.9, sections 16 to 17 of 21." loading="lazy">
+            <figcaption>SFT+RL recovers more references on <b>195</b> of 300 topics; with equal list lengths, F1 wins 47, ties 18 and loses 26.</figcaption>
           </figure>
         </div>
       </div>
@@ -520,7 +476,8 @@
   author    = {Chen, Shuhao and Zhang, Fanjin and Wang, Yuanchun and Zhang, Jinkai and
                Zhao, Ruyu and Zhang, Jing and Li, Juanzi and Tang, Jie},
   booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery
-               and Data Mining},
+               and Data Mining V.1},
+  doi       = {10.1145/3862868.3871572},
   year      = {2027}
 }</code></pre>
     </div>
