@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Makes a Good Deep Search? | KDD 2027</title>
+  <meta name="description" content="A process-supervised dataset and benchmark for survey-oriented literature retrieval: 3,152 survey topics, 1.2M+ paper-filtering instances, retrieval trajectories, and a 300-topic leaderboard.">
+  <meta property="og:title" content="What Makes a Good Deep Search? Rethinking Trajectory Construction, Agent Frameworks, and Evaluation Methodologies">
+  <meta property="og:description" content="Process-supervised data, a trained Filter + Selector agent, and a 300-topic benchmark for building survey-ready paper collections.">
+  <meta property="og:image" content="static/images/main_figure.png">
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+</head>
+<body>
+
+<!-- ============ Top navigation ============ -->
+<nav class="navbar is-fixed-top site-nav" role="navigation" aria-label="section navigation">
+  <div class="container">
+    <div class="navbar-brand">
+      <a class="navbar-item brand" href="#top"><i class="fas fa-magnifying-glass-chart"></i>&nbsp;Deep&nbsp;Search</a>
+      <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navMenu">
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </a>
+    </div>
+    <div id="navMenu" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#leaderboard">Leaderboard</a>
+        <a class="navbar-item" href="#dataset">Dataset</a>
+        <a class="navbar-item" href="#framework">Agent</a>
+        <a class="navbar-item" href="#metrics">Metrics</a>
+        <a class="navbar-item" href="#experiments">Experiments</a>
+        <a class="navbar-item" href="#citation">Citation</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ Hero ============ -->
+<section class="hero hero-main" id="top">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <span class="venue-tag">KDD 2027</span>
+      <h1 class="title is-1 publication-title">What Makes a Good Deep Search?</h1>
+      <h2 class="subtitle is-4 publication-subtitle">Rethinking Trajectory Construction, Agent Frameworks, and Evaluation Methodologies</h2>
+
+      <div class="publication-links">
+        <span class="link-block">
+          <a class="button is-normal is-rounded is-dark is-disabled-link" title="The paper link will be added after publication" aria-disabled="true">
+            <span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper <small>(coming soon)</small></span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="https://github.com/Jacko-chen/deepsearch" target="_blank" rel="noopener" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fab fa-github"></i></span><span>Code</span>
+          </a>
+        </span>
+        <span class="link-block">
+          <a href="https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data" target="_blank" rel="noopener" class="button is-normal is-rounded is-dark">
+            <span class="icon hf-icon">🤗</span><span>Dataset</span>
+          </a>
+        </span>
+        <span class="link-block dropdown is-hoverable models-dropdown">
+          <div class="dropdown-trigger">
+            <a class="button is-normal is-rounded is-dark" aria-haspopup="true" aria-controls="models-menu">
+              <span class="icon"><i class="fas fa-cube"></i></span><span>Models</span>
+              <span class="icon is-small"><i class="fas fa-angle-down"></i></span>
+            </a>
+          </div>
+          <div class="dropdown-menu" id="models-menu" role="menu">
+            <div class="dropdown-content">
+              <a href="https://huggingface.co/ShuhaoChen202401/deepsearch-paper-filter-sft" target="_blank" rel="noopener" class="dropdown-item">
+                <strong>Paper Filter</strong> <span class="has-text-grey">· Qwen3-8B, SFT</span>
+              </a>
+              <a href="https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl" target="_blank" rel="noopener" class="dropdown-item">
+                <strong>Action Selector</strong> <span class="has-text-grey">· Qwen3-8B, SFT+RL</span>
+              </a>
+            </div>
+          </div>
+        </span>
+        <span class="link-block">
+          <a href="#leaderboard" class="button is-normal is-rounded is-dark">
+            <span class="icon"><i class="fas fa-trophy"></i></span><span>Leaderboard</span>
+          </a>
+        </span>
+      </div>
+
+      <!-- Key numbers -->
+      <div class="stat-row">
+        <div class="stat"><div class="stat-value">3,152</div><div class="stat-label">expert survey topics</div></div>
+        <div class="stat"><div class="stat-value">1.2M+</div><div class="stat-label">paper-filtering instances</div></div>
+        <div class="stat"><div class="stat-value">7,843</div><div class="stat-label">state–action examples</div></div>
+        <div class="stat"><div class="stat-value">300</div><div class="stat-label">held-out test topics</div></div>
+        <div class="stat"><div class="stat-value">14</div><div class="stat-label">methods evaluated</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Teaser figure ============ -->
+<section class="section teaser-section">
+  <div class="container is-max-widescreen">
+    <figure class="figure-card">
+      <img src="static/images/main_figure.png" alt="Trajectory construction from expert surveys: survey-derived supervision, dual-branch retrieval, hierarchical filtering, section-aware branch comparison, and update-and-record." loading="eager">
+      <figcaption><b>Compare-then-update trajectory construction.</b> At each step we try both keyword search and citation expansion from the same collection, filter each branch, and keep the update with the larger section-coverage gain (paper-level F1 breaks ties).</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Introduction ============ -->
+<section class="section" id="introduction">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 section-title">Introduction</h2>
+    <div class="content has-text-justified intro-text">
+      <p>
+        A survey-ready paper collection must do more than retrieve individually relevant papers: it should cover
+        <b>influential work</b>, <b>recent advances</b>, and the <b>major subtopics</b> of a research area.
+        Existing academic-search and deep-research benchmarks score individual papers or final reports and give little
+        supervision for <i>which retrieval tool to call next</i> as a collection grows.
+      </p>
+      <p>
+        We build a <b>process-supervised dataset and benchmark</b> from the references and section structure of 3,152
+        expert-written surveys, train a paper <b>Filter</b> and an action <b>Selector</b> on it, and evaluate collections
+        with reference matching, canonical-paper coverage, temporal alignment, section coverage, and holistic quality.
+      </p>
+    </div>
+    <div class="columns is-multiline highlight-cards">
+      <div class="column is-4">
+        <div class="hl-card"><div class="hl-num">19.21 / 57.35</div><div class="hl-txt">best F1 / CScore among 14 methods (SFT+RL agent)</div></div>
+      </div>
+      <div class="column is-4">
+        <div class="hl-card"><div class="hl-num">+12.45</div><div class="hl-txt">Recall points over OpenAI Deep Research</div></div>
+      </div>
+      <div class="column is-4">
+        <div class="hl-card"><div class="hl-num">0.80</div><div class="hl-txt">pairwise AUC of CScore with human preferences — best of all metrics</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Leaderboard ============ -->
+<section class="section section-alt" id="leaderboard">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 section-title has-text-centered">Leaderboard</h2>
+    <p class="section-lead has-text-centered">300 held-out survey topics · all scores on a 0–100 scale · click a column header to sort</p>
+
+    <div class="tabs is-toggle is-centered is-small lb-tabs">
+      <ul>
+        <li class="is-active" data-tab="lb-main"><a><span>Full collection</span></a></li>
+        <li data-tab="lb-topk"><a><span>Capped at top-k</span></a></li>
+        <li data-tab="lb-runtime"><a><span>Runtime &amp; output size</span></a></li>
+      </ul>
+    </div>
+
+    <!-- Main leaderboard (rendered by index.js from LB_MAIN) -->
+    <div class="lb-panel" id="lb-main">
+      <div class="lb-toolbar">
+        <div class="lb-filters" role="group" aria-label="Filter by method type">
+          <button class="lb-chip is-active" data-filter="all">All</button>
+          <button class="lb-chip" data-filter="react"><span class="type-dot react"></span>ReAct Agent</button>
+          <button class="lb-chip" data-filter="dr"><span class="type-dot dr"></span>Deep Research Agent</button>
+          <button class="lb-chip" data-filter="ours"><span class="type-dot ours"></span>Ours</button>
+        </div>
+        <button class="lb-reset button is-small is-white" id="lb-reset" title="Restore the grouped order used in the paper"><span class="icon is-small"><i class="fas fa-rotate-left"></i></span><span>Grouped view</span></button>
+      </div>
+      <div class="table-wrap">
+        <table class="lb-table" id="lb-main-table">
+          <thead>
+            <tr class="group-row">
+              <th colspan="3"></th>
+              <th colspan="3" class="grp">Reference Matching</th>
+              <th colspan="3" class="grp">Coverage &amp; Influence</th>
+              <th colspan="2" class="grp">Holistic Quality</th>
+            </tr>
+            <tr class="head-row">
+              <th class="col-rank">#</th>
+              <th class="col-type">Type</th>
+              <th class="col-model">Method</th>
+              <th data-key="recall" class="sortable">Recall</th>
+              <th data-key="precision" class="sortable">Precision</th>
+              <th data-key="f1" class="sortable">F1</th>
+              <th data-key="cic" class="sortable" title="Canonical Influence Coverage">CIC</th>
+              <th data-key="tas" class="sortable" title="Temporal Alignment Score">TAS</th>
+              <th data-key="category" class="sortable" title="Section (category) coverage">Category</th>
+              <th data-key="llmjudge" class="sortable">LLMJudge</th>
+              <th data-key="cscore" class="sortable col-cscore" title="Composite Score = mean(CIC, TAS, Category)">CScore</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="table-note"><b>Bold</b> = best, <u>underlined</u> = second best in each column. Category = section coverage. CScore = mean of CIC, TAS and Category. All ReAct agents, academic search agents and our agents use AMiner for keyword search and citation expansion; our three agents share the same SFT Filter and differ only in the Selector.</p>
+    </div>
+
+    <!-- Top-k -->
+    <div class="lb-panel is-hidden" id="lb-topk">
+      <div class="table-wrap narrow">
+        <table class="lb-table simple">
+          <thead>
+            <tr class="group-row"><th></th><th colspan="2" class="grp">k = 50</th><th colspan="2" class="grp">k = 100</th></tr>
+            <tr class="head-row"><th class="col-model">Method</th><th>Recall</th><th>CScore</th><th>Recall</th><th>CScore</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-model">ReAct (DeepSeek-V4-flash)</td><td>7.44</td><td>18.06</td><td>11.52</td><td>20.95</td></tr>
+            <tr><td class="col-model">SPAR</td><td>7.09</td><td>24.63</td><td>10.41</td><td>27.86</td></tr>
+            <tr><td class="col-model">Gemini Deep Research</td><td>10.93</td><td>36.84</td><td>16.49</td><td>50.02</td></tr>
+            <tr><td class="col-model">OpenAI Deep Research</td><td>10.37</td><td>38.52</td><td>16.42</td><td>46.29</td></tr>
+            <tr class="is-ours"><td class="col-model">SFT+RL Agent (ours)</td><td><b>20.84</b></td><td><b>41.26</b></td><td><b>28.61</b></td><td><b>51.47</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Each collection is truncated to its first k papers in the order supplied (ours: by Filter yes-probability); shorter lists are not padded. PaSa and PaperFinder return ≤ ~50 papers on average and are omitted.</p>
+    </div>
+
+    <!-- Runtime -->
+    <div class="lb-panel is-hidden" id="lb-runtime">
+      <div class="table-wrap narrow">
+        <table class="lb-table simple">
+          <thead>
+            <tr class="group-row"><th></th><th colspan="2" class="grp">Time (min)</th><th></th><th></th></tr>
+            <tr class="head-row"><th class="col-model">Method</th><th>Median</th><th>P90</th><th>Mean papers</th><th>Success (%)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-model">OpenAI Deep Research</td><td>8.4</td><td>16.2</td><td>156</td><td>98.0</td></tr>
+            <tr><td class="col-model">Gemini Deep Research</td><td>6.9</td><td>13.1</td><td>98</td><td>95.7</td></tr>
+            <tr><td class="col-model">PaperFinder</td><td>2.4</td><td>4.3</td><td>53</td><td>93.3</td></tr>
+            <tr class="is-ours group-start"><td class="col-model">SFT Agent (ours)</td><td>4.6</td><td>7.0</td><td>181</td><td>94.3</td></tr>
+            <tr class="is-ours"><td class="col-model">RL Agent (ours)</td><td>4.2</td><td>5.6</td><td>211</td><td>97.0</td></tr>
+            <tr class="is-ours"><td class="col-model">SFT+RL Agent (ours)</td><td>3.6</td><td>4.8</td><td>235</td><td>98.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Wall-clock time from the first query to the final paper list. A run succeeds if it returns a valid paper list. API charges are not compared with local GPU time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Resource comparison ============ -->
+<section class="section" id="comparison">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 section-title has-text-centered">Comparison with Existing Resources</h2>
+    <p class="section-lead has-text-centered">Ours is the only resource that pairs <b>retrieval trajectories</b> with <b>paper-filtering supervision</b> and evaluates the <b>paper collection</b> itself.</p>
+    <div class="table-wrap">
+      <table class="cmp-table">
+        <thead>
+          <tr><th>Resource</th><th>Primary scale</th><th>Task</th><th>Trajectories</th><th>Output</th><th>Filter labels</th><th>Actions</th><th>Evaluation</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><a href="https://arxiv.org/abs/2501.10120" target="_blank" rel="noopener">PaSa</a></td><td>35K queries</td><td>Paper search</td><td class="yes">✓</td><td>Paper collection</td><td class="yes">✓</td><td>Search, citation</td><td>Precision, recall</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2602.05975" target="_blank" rel="noopener">SAGE</a></td><td>1.2K queries</td><td>Scientific retrieval</td><td class="no">✗</td><td>Answer, papers</td><td class="no">✗</td><td>Search</td><td>EM, weighted recall</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2508.15804" target="_blank" rel="noopener">ReportBench</a></td><td>100 survey tasks</td><td>Report generation</td><td class="no">✗</td><td>Research report</td><td class="no">✗</td><td>–</td><td>References, factuality</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2506.11763" target="_blank" rel="noopener">DeepResearch Bench</a></td><td>100 expert tasks</td><td>Report generation</td><td class="no">✗</td><td>Research report</td><td class="no">✗</td><td>–</td><td>LLM, citations</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2603.01152" target="_blank" rel="noopener">DeepResearch-9K</a></td><td>9K QA</td><td>Web research QA</td><td class="yes">✓</td><td>Answer</td><td class="no">✗</td><td>Search</td><td>Answer accuracy</td></tr>
+          <tr><td><a href="https://arxiv.org/abs/2508.15658" target="_blank" rel="noopener">SurGE</a></td><td>205 surveys</td><td>Survey generation</td><td class="no">✗</td><td>Scientific survey</td><td class="no">✗</td><td>–</td><td>Coverage, citations, quality</td></tr>
+          <tr class="is-ours"><td><b>Ours</b></td><td><b>3,152 surveys</b></td><td>Survey retrieval</td><td class="yes">✓</td><td>Paper collection</td><td class="yes">✓</td><td>Search, citation</td><td>Matching, coverage, quality</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Dataset ============ -->
+<section class="section section-alt" id="dataset">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 section-title has-text-centered">Dataset</h2>
+    <p class="section-lead has-text-centered">Surveys from arXiv → parsed sections, in-text citations and bibliographies → references mapped to AMiner (87.6% mapped on average).</p>
+
+    <div class="columns is-centered is-vcentered fig-pair">
+      <div class="column is-5">
+        <figure class="figure-card">
+          <img src="static/images/raw_topic_distribution.png" alt="Source topics by research domain: ML and data science 34.7%, systems, security and networks 26.8%, language, information and social sciences 12.1%, life, physical and engineering sciences 11.1%, vision, robotics and multimedia 10.8%, math and statistics 4.5%." loading="lazy">
+          <figcaption>(a) 3,152 source topics across seven research domains.</figcaption>
+        </figure>
+      </div>
+      <div class="column is-6">
+        <figure class="figure-card">
+          <img src="static/images/reference_count_distribution.png" alt="Histogram of mapped target references per topic on a log scale; median 67." loading="lazy">
+          <figcaption>(b) Mapped references per topic (log scale); median 67, 75% ≤ 119.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="table-wrap narrow release-table">
+      <table class="lb-table simple">
+        <thead>
+          <tr class="head-row"><th class="col-model">Release component</th><th class="col-model">Content</th><th>Size</th><th>Used for</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="col-model"><i class="fas fa-filter comp-icon"></i>Paper-filtering instances</td><td class="col-model">topic + candidate metadata → keep / drop</td><td>1,169,178 train<br>33,566 val</td><td>Filter SFT</td></tr>
+          <tr><td class="col-model"><i class="fas fa-route comp-icon"></i>Retrieval trajectories</td><td class="col-model">per-step action, new papers, collection, feedback</td><td>1,392 trajectories<br>7,843 state–action examples</td><td>Selector SFT</td></tr>
+          <tr><td class="col-model"><i class="fas fa-list-check comp-icon"></i>Benchmark targets</td><td class="col-model">survey title, mapped bibliography, per-section reference sets</td><td>300 test topics</td><td>Evaluation</td></tr>
+          <tr><td class="col-model"><i class="fas fa-box-archive comp-icon"></i>Saved outputs</td><td class="col-model">final paper lists of SFT / RL / SFT+RL Selectors</td><td>3 × 300 topics</td><td>Offline comparison</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note has-text-centered">Human checks: 400 matched reference pairs (9 wrong matches) · 1,000 Filter labels (90.1% agreement, κ = 0.67) · 200 trajectories (96% judged reasonable by all three annotators).</p>
+  </div>
+</section>
+
+<!-- ============ Agent framework ============ -->
+<section class="section" id="framework">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 section-title has-text-centered">Deep Search Agent: Filter + Selector</h2>
+    <p class="section-lead has-text-centered">Two Qwen3-8B models. The <b>Filter</b> screens each candidate paper; the <b>Selector</b> chooses <span class="act act-search">Search</span> <span class="act act-cite">Citation</span> or <span class="act act-stop">Stop</span>. The Filter stays frozen during Selector RL (GRPO).</p>
+    <div class="columns is-centered">
+      <div class="column is-9">
+        <figure class="figure-card">
+          <img src="static/images/selector_filter.png" alt="Selector SFT is trained on trajectory data and the Paper Filter on filter data; during Selector RL the Selector calls Search, Citation or Stop, the frozen Filter screens candidates, and the updated collection supplies the reward." loading="lazy">
+          <figcaption>Training the paper Filter and action Selector. RL reward = section coverage + reference recall + mean Filter probability of newly accepted papers, minus format / action penalties.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Evaluation metrics ============ -->
+<section class="section section-alt" id="metrics">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 section-title has-text-centered">Evaluation Metrics</h2>
+    <p class="section-lead has-text-centered">Beyond reconstructing the bibliography: does the collection cover the <b>influential</b> papers, the right <b>time span</b>, and every <b>section</b> of the topic?</p>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-tag tag-match">Reference Matching</div>
+        <h4>Recall · Precision · F1</h4>
+        <div class="metric-formula">\(\mathrm{F1}(P)=\dfrac{2|P\cap G_q|}{|P|+|G_q|}\)</div>
+        <p>Overlap with the mapped references \(G_q\) of the source survey.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-tag tag-cov">Coverage &amp; Influence</div>
+        <h4>CIC</h4>
+        <div class="metric-formula">\(\mathrm{CIC}(P)=\dfrac{|P\cap C_q|}{|C_q|}\)</div>
+        <p>Share of the top-20% most-cited target references \(C_q\) recovered.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-tag tag-cov">Coverage &amp; Influence</div>
+        <h4>TAS</h4>
+        <div class="metric-formula">\(\mathrm{TAS}(P)=\dfrac{1}{|P|}\sum_{x\in P} e^{-\alpha|y_x-y_q|}\)</div>
+        <p>Temporal alignment with the survey year (papers after it score 0; \(\alpha=0.1\)).</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-tag tag-cov">Coverage &amp; Influence</div>
+        <h4>Category</h4>
+        <div class="metric-formula">\(\mathrm{SecCov}(P)=\dfrac{1}{|S_q|}\sum_{s\in S_q}\dfrac{|P\cap G_{q,s}|}{|G_{q,s}|}\)</div>
+        <p>Mean reference recall per survey section — every section weighs the same.</p>
+      </div>
+      <div class="metric-card">
+        <div class="metric-tag tag-hol">Holistic Quality</div>
+        <h4>LLMJudge</h4>
+        <div class="metric-formula metric-text">relevance · coverage · coherence · suitability</div>
+        <p>Two judges (GPT-5.6, Gemini-3.1-Pro) score the shuffled list without seeing the survey.</p>
+      </div>
+      <div class="metric-card is-key">
+        <div class="metric-tag tag-hol">Holistic Quality</div>
+        <h4>CScore</h4>
+        <div class="metric-formula">\(\mathrm{CScore}=\tfrac13\big(\mathrm{CIC}+\mathrm{TAS}+\mathrm{SecCov}\big)\)</div>
+        <p>No LLM call, no fit to human labels — yet the best agreement with human preferences.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Experiments ============ -->
+<section class="section" id="experiments">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-2 section-title has-text-centered">Experiments</h2>
+
+    <!-- Human alignment -->
+    <div class="exp-block">
+      <h3 class="title is-4 exp-title">Which metric agrees with human readers?</h3>
+      <p class="exp-lead">200 pairs of collections for the same topic, 3 annotators each (600 judgments, Fleiss' κ = 0.61). Higher is better.</p>
+      <div class="columns is-vcentered">
+        <div class="column is-7">
+          <div class="viz-root align-chart" id="align-chart">
+            <div class="align-controls" role="group" aria-label="Alignment measure">
+              <button class="lb-chip is-active" data-measure="pwauc">PW-AUC</button>
+              <button class="lb-chip" data-measure="pbt">Pearson (BT)</button>
+              <button class="lb-chip" data-measure="sbt">Spearman (BT)</button>
+              <button class="lb-chip" data-measure="avg">Average</button>
+            </div>
+            <div class="align-bars" aria-live="polite"></div>
+            <div class="align-axis"><span>0</span><span>0.25</span><span>0.5</span><span>0.75</span><span>1</span></div>
+            <p class="align-note" id="align-note">Dashed line: chance level (0.5) for pairwise AUC.</p>
+            <details class="align-table">
+              <summary>Show as table</summary>
+              <table class="lb-table simple">
+                <thead><tr class="head-row"><th class="col-model">Metric</th><th>P-BT</th><th>S-BT</th><th>PW-AUC</th><th>Avg.</th></tr></thead>
+                <tbody>
+                  <tr><td class="col-model">F1</td><td>0.4268</td><td>0.4415</td><td>0.6652</td><td>0.5112</td></tr>
+                  <tr><td class="col-model">CIC</td><td>0.5971</td><td>0.5386</td><td>0.6992</td><td>0.6116</td></tr>
+                  <tr><td class="col-model">TAS</td><td>0.3916</td><td>0.3742</td><td>0.6581</td><td>0.4746</td></tr>
+                  <tr><td class="col-model">Category</td><td>0.6224</td><td>0.6376</td><td>0.7689</td><td>0.6763</td></tr>
+                  <tr class="is-ours"><td class="col-model">CScore</td><td><b>0.6813</b></td><td><b>0.6735</b></td><td><b>0.8014</b></td><td><b>0.7187</b></td></tr>
+                  <tr><td class="col-model">LLMJudge</td><td>0.6402</td><td>0.6289</td><td>0.7735</td><td>0.6809</td></tr>
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </div>
+        <div class="column is-5">
+          <ul class="takeaways">
+            <li><b>CScore</b> is the best-aligned metric on all four measures (PW-AUC <span class="tk-num">0.8014</span>).</li>
+            <li>Category alone reaches 0.7689; adding canonical influence (CIC) and temporal alignment (TAS) lifts it to 0.8014.</li>
+            <li>Agreement grows with the CScore gap: <b>65.0%</b> (&lt; 5 pts) → <b>86.2%</b> (5–10) → <b>93.0%</b> (&gt; 10).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Retrieval steps -->
+    <div class="exp-block">
+      <h3 class="title is-4 exp-title">Effect of retrieval steps</h3>
+      <p class="exp-lead">Construction peaks at round 5 (F1 25.54, CScore 59.10); at inference a sixth step changes F1 by only 0.06.</p>
+      <figure class="figure-card">
+        <img src="static/images/effect_retrieval_steps.png" alt="Two line charts of Precision, Recall, F1, Category and CScore over six rounds, for (a) trajectory construction and (b) model inference." loading="lazy">
+      </figure>
+    </div>
+
+    <!-- Backend + criterion -->
+    <div class="exp-block">
+      <h3 class="title is-4 exp-title">Search backend and branch-selection rule</h3>
+      <div class="columns is-centered">
+        <div class="column is-5">
+          <figure class="figure-card">
+            <img src="static/images/effect_retrieval_backend.png" alt="Bar chart comparing Google Scholar and AMiner backends on Precision, Recall, F1, Category and CScore; AMiner is higher on all five." loading="lazy">
+            <figcaption>(a) Same agent, different backend: AMiner lifts CScore 39.22 → 57.35.</figcaption>
+          </figure>
+        </div>
+        <div class="column is-5">
+          <figure class="figure-card">
+            <img src="static/images/effect_trajectory_criterion.png" alt="Bar chart comparing F1-only and section-first branch selection; section-first is higher on all five metrics." loading="lazy">
+            <figcaption>(b) Section-first selection beats F1-only: Category +26.75, CScore 52.07 → 66.10.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- Selector x Filter -->
+    <div class="exp-block">
+      <h3 class="title is-4 exp-title">Selector × Filter training</h3>
+      <div class="columns is-vcentered">
+        <div class="column is-7">
+          <div class="table-wrap">
+            <table class="lb-table simple factorial">
+              <thead><tr class="head-row"><th class="col-model">Selector</th><th class="col-model">Filter</th><th>Recall</th><th>Prec.</th><th>F1</th><th>Cat.</th><th>CScore</th></tr></thead>
+              <tbody>
+                <tr class="group-start"><td class="col-model" rowspan="3">SFT</td><td class="col-model">SFT</td><td>29.27</td><td>15.79</td><td>17.59</td><td>68.00</td><td>48.88</td></tr>
+                <tr><td class="col-model">RL</td><td>21.33</td><td>10.52</td><td>11.05</td><td>53.17</td><td>47.20</td></tr>
+                <tr><td class="col-model">SFT+RL</td><td>25.43</td><td>14.09</td><td>15.75</td><td>59.84</td><td>50.13</td></tr>
+                <tr class="group-start"><td class="col-model" rowspan="3">RL</td><td class="col-model">SFT</td><td>30.36</td><td>15.19</td><td>17.93</td><td>75.35</td><td>49.75</td></tr>
+                <tr><td class="col-model">RL</td><td>23.63</td><td>10.05</td><td>12.68</td><td>70.93</td><td>40.25</td></tr>
+                <tr><td class="col-model">SFT+RL</td><td>27.84</td><td>13.88</td><td>16.54</td><td>51.29</td><td>37.02</td></tr>
+                <tr class="group-start is-ours"><td class="col-model" rowspan="3">SFT+RL</td><td class="col-model">SFT</td><td><b>35.77</b></td><td>15.30</td><td><b>19.21</b></td><td>77.17</td><td><b>57.35</b></td></tr>
+                <tr><td class="col-model">RL</td><td>28.94</td><td>12.06</td><td>15.36</td><td>69.38</td><td>55.91</td></tr>
+                <tr><td class="col-model">SFT+RL</td><td>32.36</td><td>14.01</td><td>17.55</td><td><b>79.33</b></td><td>54.33</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="column is-5">
+          <ul class="takeaways">
+            <li><span class="tk-num">+8.47</span> CScore from RL on top of SFT for the Selector (48.88 → 57.35).</li>
+            <li>The <b>SFT Filter</b> gives the highest F1 under every Selector.</li>
+            <li>The <b>SFT+RL Selector</b> gives the highest F1 under every Filter.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topic gains -->
+    <div class="exp-block">
+      <h3 class="title is-4 exp-title">Gains across test topics: SFT+RL vs. RL Selector</h3>
+      <div class="columns is-vcentered">
+        <div class="column is-6">
+          <figure class="figure-card">
+            <img src="static/images/topic_gains.png" alt="(a) Scatter of per-topic change in recall versus change in F1 for SFT+RL minus RL; (b) F1 outcomes by relative list length: shorter 12 higher / 21 lower, same 47 / 18 tie / 26, longer 116 / 60." loading="lazy">
+          </figure>
+        </div>
+        <div class="column is-5 is-offset-1">
+          <ul class="takeaways">
+            <li>SFT+RL recovers more references on <span class="tk-num">195</span> of 300 topics.</li>
+            <li>F1 rises on 168 of them; on 27 the longer list adds enough unmatched papers to offset the recall gain.</li>
+            <li>With equal list lengths (91 topics): F1 wins 47 · ties 18 · losses 26.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Case study -->
+    <div class="exp-block">
+      <h3 class="title is-4 exp-title">Case studies</h3>
+      <p class="exp-lead">When to follow citations, and what to search for.</p>
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <figure class="figure-card">
+            <img src="static/images/case_study.png" alt="Two cases comparing RL and SFT+RL agents. Text-to-SQL: switching earlier to citation expansion raises recall 18.2 to 41.2, F1 21.9 to 31.1, sections 15 to 18 of 19. RIS-assisted 6G radio: more focused queries raise recall 29.5 to 35.0, F1 28.5 to 33.9, sections 16 to 17 of 21." loading="lazy">
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Citation ============ -->
+<section class="section section-alt" id="citation">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 section-title">Citation</h2>
+    <div class="bibtex-box">
+      <button class="button is-small copy-btn" id="copy-bib" title="Copy BibTeX"><span class="icon is-small"><i class="far fa-copy"></i></span><span>Copy</span></button>
+<pre id="bibtex"><code>@inproceedings{chen2027deepsearch,
+  title     = {What Makes a Good Deep Search? Rethinking Trajectory Construction,
+               Agent Frameworks, and Evaluation Methodologies},
+  author    = {Chen, Shuhao and Zhang, Fanjin and Wang, Yuanchun and Zhang, Jinkai and
+               Zhao, Ruyu and Zhang, Jing and Li, Juanzi and Tang, Jie},
+  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery
+               and Data Mining},
+  year      = {2027}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container has-text-centered">
+    <p>
+      <a href="https://github.com/Jacko-chen/deepsearch" target="_blank" rel="noopener"><i class="fab fa-github"></i> Code</a> ·
+      <a href="https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data" target="_blank" rel="noopener">🤗 Dataset</a> ·
+      <a href="https://huggingface.co/ShuhaoChen202401/deepsearch-paper-filter-sft" target="_blank" rel="noopener">Filter</a> ·
+      <a href="https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl" target="_blank" rel="noopener">Selector</a>
+    </p>
+    <p class="footer-small">
+      Website template adapted from <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener">Nerfies</a>,
+      licensed under <a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
