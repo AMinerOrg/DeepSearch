@@ -10,16 +10,16 @@ static/images/          figures (PNG, rendered at 300–600 dpi from the camera-
 .nojekyll               lets GitHub Pages serve the folder as-is
 ```
 
-Deploy target: https://jacko-chen.github.io/deepsearch/
+Deploy target: https://aminerorg.github.io/DeepSearch/
 
-Because `Jacko-chen/deepsearch` is the code repository, the site is published from its
+Because `AMinerOrg/DeepSearch` is the code repository, the site is published from its
 `docs/` folder:
 
 1. Copy the contents of this folder (including `.nojekyll` and `static/`) into
-   `docs/` at the root of `Jacko-chen/deepsearch`, then commit and push to `main`.
+   `docs/` at the root of `AMinerOrg/DeepSearch`, then commit and push to `main`.
 2. In the repository: Settings → Pages → Source "Deploy from a branch" → branch `main`,
    folder `/docs`.
-3. The site appears at https://jacko-chen.github.io/deepsearch/ (first build takes 1–2 min).
+3. The site appears at https://aminerorg.github.io/DeepSearch/ (first build takes 1–2 min).
 4. Later edits are made in `docs/`; every push rebuilds the page.
 
 All paths in the page are relative, so it also works unchanged at any other base URL.

@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Chen
     given-names: Shuhao
-repository-code: "https://github.com/Jacko-chen/deepsearch"
+repository-code: "https://github.com/AMinerOrg/DeepSearch"
 license: MIT
 version: 0.1.0
 date-released: 2026-07-30

@@ -44,7 +44,7 @@ checkpoints are hosted on Hugging Face.
 
 ## 📦 Resources
 
-- Code: https://github.com/Jacko-chen/deepsearch
+- Code: https://github.com/AMinerOrg/DeepSearch
 - Dataset: https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data
 - Default paper filter: https://huggingface.co/ShuhaoChen202401/deepsearch-paper-filter-sft
 - Default retrieval selector: https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl
@@ -64,7 +64,7 @@ checkpoints are hosted on Hugging Face.
 Python 3.10 or newer is required.
 
 ```bash
-git clone https://github.com/Jacko-chen/deepsearch.git
+git clone https://github.com/AMinerOrg/DeepSearch.git
 cd deepsearch
 python -m venv .venv
 source .venv/bin/activate
