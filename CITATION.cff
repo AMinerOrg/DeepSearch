@@ -5,7 +5,61 @@ type: software
 authors:
   - family-names: Chen
     given-names: Shuhao
+    affiliation: Tsinghua University
+  - family-names: Zhang
+    given-names: Fanjin
+    affiliation: Renmin University of China
+  - family-names: Wang
+    given-names: Yuanchun
+    affiliation: Renmin University of China
+  - family-names: Zhang
+    given-names: Jinkai
+    affiliation: Renmin University of China
+  - family-names: Zhao
+    given-names: Ruyu
+    affiliation: Renmin University of China
+  - family-names: Zhang
+    given-names: Jing
+    affiliation: Renmin University of China
+  - family-names: Li
+    given-names: Juanzi
+    affiliation: Tsinghua University
+  - family-names: Tang
+    given-names: Jie
+    affiliation: Tsinghua University
 repository-code: "https://github.com/AMinerOrg/DeepSearch"
+url: "https://aminerorg.github.io/DeepSearch/"
 license: MIT
 version: 0.1.0
 date-released: 2026-07-30
+preferred-citation:
+  type: conference-paper
+  title: "What Makes a Good Deep Search? Rethinking Trajectory Construction, Agent Frameworks, and Evaluation Methodologies"
+  authors:
+    - family-names: Chen
+      given-names: Shuhao
+    - family-names: Zhang
+      given-names: Fanjin
+    - family-names: Wang
+      given-names: Yuanchun
+    - family-names: Zhang
+      given-names: Jinkai
+    - family-names: Zhao
+      given-names: Ruyu
+    - family-names: Zhang
+      given-names: Jing
+    - family-names: Li
+      given-names: Juanzi
+    - family-names: Tang
+      given-names: Jie
+  collection-title: "Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1"
+  conference:
+    name: "KDD '27"
+    city: "San Jose, CA"
+    country: US
+    date-start: 2027-08-01
+    date-end: 2027-08-05
+  publisher:
+    name: "ACM"
+  doi: "10.1145/3862868.3871572"
+  year: 2027

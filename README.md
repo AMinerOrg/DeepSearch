@@ -65,7 +65,7 @@ Python 3.10 or newer is required.
 
 ```bash
 git clone https://github.com/AMinerOrg/DeepSearch.git
-cd deepsearch
+cd DeepSearch
 python -m venv .venv
 source .venv/bin/activate
 pip install -e .
@@ -106,7 +106,7 @@ hf download ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl \
 The resulting layout is:
 
 ```text
-deepsearch/
+DeepSearch/
 ├── data/
 │   └── deepsearch/
 │       ├── surveys/
@@ -403,7 +403,20 @@ make check
 
 ## 📚 Citation
 
-Citation metadata will be updated after publication. See `CITATION.cff`.
+If you use this code, data, or models, please cite:
+
+```bibtex
+@inproceedings{chen2027deepsearch,
+  title     = {What Makes a Good Deep Search? Rethinking Trajectory Construction,
+               Agent Frameworks, and Evaluation Methodologies},
+  author    = {Chen, Shuhao and Zhang, Fanjin and Wang, Yuanchun and Zhang, Jinkai and
+               Zhao, Ruyu and Zhang, Jing and Li, Juanzi and Tang, Jie},
+  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery
+               and Data Mining V.1},
+  doi       = {10.1145/3862868.3871572},
+  year      = {2027}
+}
+```
 
 ## ⚖️ License
 
