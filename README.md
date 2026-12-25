@@ -1,9 +1,9 @@
 # DeepSearch
 
-[![Parsed Surveys](https://img.shields.io/badge/Parsed%20Surveys-11.5K-1f6feb?style=flat-square)](https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data)
-[![Trajectories](https://img.shields.io/badge/Trajectories-3K%2B-2da44e?style=flat-square)](https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data/tree/main/trajectories)
-[![Filter Examples](https://img.shields.io/badge/Filter%20Examples-1.20M-8250df?style=flat-square)](https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data/tree/main/training)
-[![Benchmark Topics](https://img.shields.io/badge/Benchmark%20Topics-300-f97316?style=flat-square)](https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data/tree/main/benchmark)
+[![Parsed Surveys](https://img.shields.io/badge/Parsed%20Surveys-11.5K-1f6feb?style=flat-square)](https://huggingface.co/datasets/AMinerOrg/deepsearch-data)
+[![Trajectories](https://img.shields.io/badge/Trajectories-3K%2B-2da44e?style=flat-square)](https://huggingface.co/datasets/AMinerOrg/deepsearch-data/tree/main/trajectories)
+[![Filter Examples](https://img.shields.io/badge/Filter%20Examples-1.20M-8250df?style=flat-square)](https://huggingface.co/datasets/AMinerOrg/deepsearch-data/tree/main/training)
+[![Benchmark Topics](https://img.shields.io/badge/Benchmark%20Topics-300-f97316?style=flat-square)](https://huggingface.co/datasets/AMinerOrg/deepsearch-data/tree/main/benchmark)
 [![Checkpoints](https://img.shields.io/badge/Checkpoints-5-0ea5e9?style=flat-square)](#model-checkpoints)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-f7c948?style=flat-square)](./pyproject.toml)
 
@@ -44,20 +44,21 @@ checkpoints are hosted on Hugging Face.
 
 ## 📦 Resources
 
+- Project page: https://aminerorg.github.io/DeepSearch/
 - Code: https://github.com/AMinerOrg/DeepSearch
-- Dataset: https://huggingface.co/datasets/ShuhaoChen202401/deepsearch-data
-- Default paper filter: https://huggingface.co/ShuhaoChen202401/deepsearch-paper-filter-sft
-- Default retrieval selector: https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl
+- Dataset: https://huggingface.co/datasets/AMinerOrg/deepsearch-data
+- Default paper filter: https://huggingface.co/AMinerOrg/deepsearch-paper-filter-sft
+- Default retrieval selector: https://huggingface.co/AMinerOrg/deepsearch-retrieval-selector-sft-rl
 
 ### Model checkpoints
 
 | Checkpoint | Training strategy | Role |
 |---|---|---|
-| [Paper Filter SFT](https://huggingface.co/ShuhaoChen202401/deepsearch-paper-filter-sft) | SFT | Default paper filter |
-| [Paper Filter RL](https://huggingface.co/ShuhaoChen202401/deepsearch-paper-filter-rl) | RL-only | Filter ablation |
-| [Retrieval Selector SFT](https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-sft) | SFT | Selector ablation |
-| [Retrieval Selector RL](https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-rl) | RL-only | Selector ablation |
-| [Retrieval Selector SFT+RL](https://huggingface.co/ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl) | SFT followed by RL | Default retrieval selector |
+| [Paper Filter SFT](https://huggingface.co/AMinerOrg/deepsearch-paper-filter-sft) | SFT | Default paper filter |
+| [Paper Filter RL](https://huggingface.co/AMinerOrg/deepsearch-paper-filter-rl) | RL-only | Filter ablation |
+| [Retrieval Selector SFT](https://huggingface.co/AMinerOrg/deepsearch-retrieval-selector-sft) | SFT | Selector ablation |
+| [Retrieval Selector RL](https://huggingface.co/AMinerOrg/deepsearch-retrieval-selector-rl) | RL-only | Selector ablation |
+| [Retrieval Selector SFT+RL](https://huggingface.co/AMinerOrg/deepsearch-retrieval-selector-sft-rl) | SFT followed by RL | Default retrieval selector |
 
 ## ⚙️ Installation
 
@@ -92,14 +93,14 @@ project directories:
 ```bash
 pip install -U "huggingface_hub[hf_xet]"
 
-hf download ShuhaoChen202401/deepsearch-data \
+hf download AMinerOrg/deepsearch-data \
   --repo-type dataset \
   --local-dir data/deepsearch
 
-hf download ShuhaoChen202401/deepsearch-paper-filter-sft \
+hf download AMinerOrg/deepsearch-paper-filter-sft \
   --local-dir checkpoints/paper-filter-sft
 
-hf download ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl \
+hf download AMinerOrg/deepsearch-retrieval-selector-sft-rl \
   --local-dir checkpoints/retrieval-selector-sft-rl
 ```
 
@@ -180,10 +181,10 @@ from deepsearch.models import TransformersActionSelector, TransformersPaperFilte
 
 backend = AMinerBackend()  # reads AMINER_API_KEY
 paper_filter = TransformersPaperFilter(
-    "ShuhaoChen202401/deepsearch-paper-filter-sft",
+    "AMinerOrg/deepsearch-paper-filter-sft",
 )
 selector = TransformersActionSelector(
-    "ShuhaoChen202401/deepsearch-retrieval-selector-sft-rl",
+    "AMinerOrg/deepsearch-retrieval-selector-sft-rl",
 )
 result = DeepSearchAgent(backend, paper_filter, selector).retrieve(
     "Graph neural networks for recommender systems"
